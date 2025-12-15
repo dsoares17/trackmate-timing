@@ -1,20 +1,62 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+// App.tsx
+import React from "react";
+import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
+import { AuthProvider, useAuth } from "./lib/AuthContext";
+import AuthScreen from "./screens/AuthScreen";
+import TimingScreen from "./screens/TimingScreen";
+
+// ============================================================
+// Root Component (handles auth state)
+// ============================================================
+
+function RootNavigator() {
+  const { session, loading } = useAuth();
+
+  // Show loading screen while checking auth state
+  if (loading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color="#0ea5e9" />
+        <Text style={styles.loadingText}>Loading...</Text>
+      </View>
+    );
+  }
+
+  // Show auth screen if not logged in
+  if (!session) {
+    return <AuthScreen />;
+  }
+
+  // Show timing screen if logged in
+  return <TimingScreen />;
+}
+
+// ============================================================
+// App Entry Point
+// ============================================================
 
 export default function App() {
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <AuthProvider>
+      <RootNavigator />
+    </AuthProvider>
   );
 }
 
+// ============================================================
+// Styles
+// ============================================================
+
 const styles = StyleSheet.create({
-  container: {
+  loadingContainer: {
     flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#0f172a",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  loadingText: {
+    marginTop: 16,
+    fontSize: 16,
+    color: "#94a3b8",
   },
 });
